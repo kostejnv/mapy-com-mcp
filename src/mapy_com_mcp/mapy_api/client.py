@@ -48,7 +48,7 @@ class APIKeyRejectedError(Exception):
 class MapyClient:
     """Thin async wrapper around the mapy.com REST API.
 
-    One method per endpoint, no caching, no retries. Auth is via the
+    One method per kind of request, no caching, no retries. Auth is via the
     `apikey` query parameter (mapy.com's documented method per
     getting-access.md).
     """
@@ -90,6 +90,35 @@ class MapyClient:
         if prefer_near is not None:
             lon, lat = prefer_near
             params["preferNear"] = f"{lon},{lat}"
+
+        resp = await self._client.get("/v1/geocode", params=params)
+        _raise_for_error(resp, "geocoding")
+        return [_parse_match(item) for item in resp.json().get("items", [])]
+
+    async def search_pois(
+        self,
+        query: str,
+        *,
+        box: tuple[float, float, float, float],
+        lang: str,
+        limit: int,
+    ) -> list[GeocodeMatch]:
+        """Points of interest matching the query inside a box, by relevance.
+
+        `box` is (min_lon, min_lat, max_lon, max_lat). Raises
+        APIKeyRejectedError on 401/403 and MapyAPIError on other 4xx/5xx
+        responses. httpx exceptions (timeout, connection error) propagate
+        to the caller.
+        """
+        min_lon, min_lat, max_lon, max_lat = box
+        params: dict[str, Any] = {
+            "apikey": self._api_key,
+            "query": query,
+            "type": "poi",
+            "locality": f"BOX({min_lon:.6f},{min_lat:.6f},{max_lon:.6f},{max_lat:.6f})",
+            "lang": lang,
+            "limit": limit,
+        }
 
         resp = await self._client.get("/v1/geocode", params=params)
         _raise_for_error(resp, "geocoding")

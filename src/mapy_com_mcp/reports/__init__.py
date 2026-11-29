@@ -1,4 +1,5 @@
-"""What the map tools report: route numbers, map and profile images.
+"""What the map tools report: route numbers, map and profile images, nearby
+places.
 
 Shared by the tools that show places or routes to the user and the ones that
 let the agent look for itself, so both always say and draw the same thing.

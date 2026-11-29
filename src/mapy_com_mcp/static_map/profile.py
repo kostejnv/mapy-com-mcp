@@ -49,7 +49,7 @@ def sample_positions(
     """
     cumulative = [0.0]
     for a, b in itertools.pairwise(route):
-        cumulative.append(cumulative[-1] + _haversine(a, b))
+        cumulative.append(cumulative[-1] + haversine(a, b))
     total = cumulative[-1]
     batches = max(
         1, min(_MAX_BATCHES, math.ceil(total / (ELEVATION_BATCH * _TARGET_SPACING_M)))
@@ -169,7 +169,8 @@ def render_profile(
     return buf.getvalue()
 
 
-def _haversine(a: tuple[float, float], b: tuple[float, float]) -> float:
+def haversine(a: tuple[float, float], b: tuple[float, float]) -> float:
+    """Great-circle distance in meters between two (lon, lat) points."""
     lat0, lat1 = math.radians(a[1]), math.radians(b[1])
     d_lat, d_lon = lat1 - lat0, math.radians(b[0] - a[0])
     h = (

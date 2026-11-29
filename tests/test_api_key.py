@@ -31,6 +31,7 @@ _CALLS: dict[str, dict[str, Any]] = {
     "show_route": {"points": _POINTS, "route_type": "foot_fast"},
     "inspect_places": {"points": _POINTS},
     "plan_route": {"points": _POINTS, "route_type": "foot_fast"},
+    "explore_nearby": {"center": _POINTS[0], "categories": ["pubs"]},
 }
 
 

@@ -483,3 +483,50 @@ async def test_elevation_auth_error_raises_api_key_rejected(
     respx.get(_ELEVATION_URL).respond(status)
     with pytest.raises(APIKeyRejectedError):
         await client.elevation([(14.0, 50.0)])
+
+
+# ---------------------------------------------------------------------------
+# search_pois
+# ---------------------------------------------------------------------------
+
+
+@respx.mock
+async def test_search_pois_sends_poi_box_query(client: MapyClient) -> None:
+    route = respx.get(_GEOCODE_URL).mock(
+        return_value=Response(200, json={"items": [_CHARLES_BRIDGE_ITEM]})
+    )
+    matches = await client.search_pois(
+        "hrad", box=(14.1, 49.95, 14.7000004, 50.2), lang="cs", limit=15
+    )
+    params = route.calls.last.request.url.params
+    assert params["apikey"] == _API_KEY
+    assert params["query"] == "hrad"
+    assert params["type"] == "poi"
+    assert params["locality"] == "BOX(14.100000,49.950000,14.700000,50.200000)"
+    assert params["lang"] == "cs"
+    assert params["limit"] == "15"
+    assert [m.name for m in matches] == ["Karlův most"]
+
+
+@respx.mock
+async def test_search_pois_no_items_returns_empty_list(client: MapyClient) -> None:
+    respx.get(_GEOCODE_URL).mock(return_value=Response(200, json={"items": []}))
+    assert await client.search_pois("hrad", box=(0, 0, 1, 1), lang="en", limit=5) == []
+
+
+@respx.mock
+@pytest.mark.parametrize("status", [401, 403])
+async def test_search_pois_rejected_key(client: MapyClient, status: int) -> None:
+    respx.get(_GEOCODE_URL).mock(return_value=Response(status))
+    with pytest.raises(APIKeyRejectedError):
+        await client.search_pois("hrad", box=(0, 0, 1, 1), lang="en", limit=5)
+
+
+@respx.mock
+@pytest.mark.parametrize("status", [422, 500, 503])
+async def test_search_pois_other_errors_map_to_api_error(
+    client: MapyClient, status: int
+) -> None:
+    respx.get(_GEOCODE_URL).mock(return_value=Response(status, text="boom"))
+    with pytest.raises(MapyAPIError):
+        await client.search_pois("hrad", box=(0, 0, 1, 1), lang="en", limit=5)

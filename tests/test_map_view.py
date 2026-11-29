@@ -136,7 +136,7 @@ async def test_view_is_served_as_mcp_app_html_with_logo_inlined(mcp: FastMCP) ->
     assert len(contents) == 1
     content = contents[0]
     assert isinstance(content, TextResourceContents)
-    assert content.mimeType == "text/html;profile=mcp-app"
+    assert content.mime_type == "text/html;profile=mcp-app"
     assert "<svg" in content.text
     assert "<!-- mapy-logo -->" not in content.text
 

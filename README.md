@@ -33,6 +33,7 @@ Built on [mapy.com](https://mapy.com), the Czech mapping service from Seznam.cz 
 | `inspect_places` | Lets the model look at places for itself, without showing the user anything: a map image with numbered markers and a coordinate grid, to check how places relate before it answers. |
 | `plan_route` | Lets the model plan a route for itself, without showing the user anything: total and per-leg distance and time, warnings, a map image of the route and, on foot or by bike, an elevation profile. |
 | `find_places` | Resolves human-readable place references (names, addresses, POIs) to WGS84 coordinates via the mapy.com REST API. Accepts a batch of queries and an optional `near` hint for disambiguation. Feed the result into `show_places` / `show_route`. |
+| `explore_nearby` | Finds what's around a point — sights, food, accommodation, services — in up to 3 of 15 categories per call (viewpoints, castles, restaurants, pharmacies, …) within a 100 m–10 km radius, nearest first. Each category says whether the list may be incomplete. Feed the places worth seeing into `show_places`. |
 
 All tools call the mapy.com REST API, so the server needs a mapy.com API key — see [Configuration](#configuration).
 

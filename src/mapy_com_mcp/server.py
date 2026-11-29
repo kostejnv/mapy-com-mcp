@@ -29,7 +29,9 @@ _INSTRUCTIONS = (
     "coordinate grid, plus route numbers and, on foot or by bike, an "
     "elevation profile — the user sees nothing. find_places resolves "
     "human-readable place names to coordinates — feed its output into the "
-    "map tools."
+    "map tools. explore_nearby finds sights, food, accommodation and "
+    "services around a point, nearest first — show the ones worth seeing "
+    "with show_places."
 )
 
 

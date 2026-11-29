@@ -108,11 +108,11 @@ async def test_schema_has_no_output_param_and_is_read_only(
 ) -> None:
     async with Client(mcp_with_key) as client:
         found = next(t for t in await client.list_tools() if t.name == tool)
-    assert set(found.inputSchema["properties"]) == params
-    assert set(found.inputSchema["required"]) == required
+    assert set(found.input_schema["properties"]) == params
+    assert set(found.input_schema["required"]) == required
     assert found.annotations is not None
-    assert found.annotations.readOnlyHint is True
-    assert found.annotations.openWorldHint is True
+    assert found.annotations.read_only_hint is True
+    assert found.annotations.open_world_hint is True
 
 
 async def test_plan_route_rejects_a_single_point(mcp_with_key: FastMCP) -> None:
@@ -140,7 +140,7 @@ async def test_inspect_places_returns_image_and_legend_without_link(
     result = await _call(mcp_with_key, "inspect_places", points=_POINTS)
     assert len(result.content) == 2
     assert len(_images(result)) == 1
-    assert _images(result)[0].mimeType == "image/jpeg"
+    assert _images(result)[0].mime_type == "image/jpeg"
     text = _text(result)
     assert text.startswith("1. Castle\n2. Square\nGrid: ")
     assert "mapy.com" not in text

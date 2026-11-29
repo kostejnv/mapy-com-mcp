@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from fastmcp import FastMCP
 from fastmcp.apps import UI_EXTENSION_ID
-from fastmcp.server.low_level import MiddlewareServerSession
+from fastmcp.server import context as server_context
 
 from mapy_com_mcp.server import create_app
 
@@ -24,7 +24,7 @@ def ui_client(monkeypatch: pytest.MonkeyPatch) -> None:
     is patched; client_shows_map_view still runs through get_context().
     """
 
-    def supports(_self: MiddlewareServerSession, extension_id: str) -> bool:
+    def supports(_session: object, extension_id: str) -> bool:
         return extension_id == UI_EXTENSION_ID
 
-    monkeypatch.setattr(MiddlewareServerSession, "client_supports_extension", supports)
+    monkeypatch.setattr(server_context, "client_supports_extension", supports)

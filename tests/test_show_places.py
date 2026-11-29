@@ -58,6 +58,16 @@ async def _tool(mcp: FastMCP) -> Any:
         return next(t for t in await client.list_tools() if t.name == "show_places")
 
 
+def _view_meta(result: Any) -> dict[str, Any]:
+    """Result meta minus the serverInfo key fastmcp 4 adds to every result."""
+    meta: dict[str, Any] = result.meta or {}
+    return {
+        key: value
+        for key, value in meta.items()
+        if key != "io.modelcontextprotocol/serverInfo"
+    }
+
+
 def _text(result: Any) -> str:
     return "\n".join(c.text for c in result.content if isinstance(c, TextContent))
 
@@ -71,8 +81,8 @@ async def test_schema_has_no_output_or_zoom_and_is_open_world(
     mcp_with_key: FastMCP,
 ) -> None:
     tool = await _tool(mcp_with_key)
-    assert set(tool.inputSchema["properties"]) == {"points", "mapset", "language"}
-    assert tool.annotations.openWorldHint is True
+    assert set(tool.input_schema["properties"]) == {"points", "mapset", "language"}
+    assert tool.annotations.open_world_hint is True
 
 
 async def test_tool_meta_points_at_the_map_view(mcp_with_key: FastMCP) -> None:
@@ -109,7 +119,7 @@ async def test_without_ui_returns_link_text_only_and_no_http(
     )
     assert "1. Prague Castle\n2. Old Town Square" in text
     assert not route.called
-    assert not result.meta
+    assert not _view_meta(result)
     assert result.structured_content is None
 
 
@@ -153,7 +163,7 @@ async def test_with_ui_returns_meta_with_jpeg_map_and_text_without_base64(
 ) -> None:
     respx.get(_STATIC_URL).mock(side_effect=_static_png_response)
     result = await _call(mcp_with_key, points=_POINTS, language="cs")
-    meta = result.meta
+    meta = _view_meta(result)
     assert meta["language"] == "cs"
     assert meta["map_url"].startswith("https://mapy.com/cs/turisticka?vlastni-body")
     jpeg = base64.b64decode(meta["map_image_jpeg_base64"])
@@ -298,7 +308,7 @@ async def test_with_ui_map_failure_degrades_to_note_and_meta_without_image(
         respx.get(_STATIC_URL).mock(return_value=failure)
     result = await _call(mcp_with_key, points=_POINTS)
     assert not result.is_error
-    assert set(result.meta) == {"map_url", "language"}
+    assert set(_view_meta(result)) == {"map_url", "language"}
     text = _text(result)
     assert text.startswith("The map image could not be drawn (")
     assert "1. Prague Castle" in text

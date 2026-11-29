@@ -96,10 +96,10 @@ async def test_find_places_annotations(mcp_with_key: FastMCP) -> None:
     tool = next(t for t in tools if t.name == "find_places")
     ann = tool.annotations
     assert ann is not None
-    assert ann.readOnlyHint is True
-    assert ann.destructiveHint is False
-    assert ann.idempotentHint is True
-    assert ann.openWorldHint is True
+    assert ann.read_only_hint is True
+    assert ann.destructive_hint is False
+    assert ann.idempotent_hint is True
+    assert ann.open_world_hint is True
 
 
 # ---------------------------------------------------------------------------

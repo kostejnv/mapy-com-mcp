@@ -257,6 +257,6 @@ async def test_tool_is_read_only_and_open_world(mcp_with_key: FastMCP) -> None:
         tools = {t.name: t for t in await client.list_tools()}
     annotations = tools["explore_nearby"].annotations
     assert annotations is not None
-    assert annotations.readOnlyHint is True
-    assert annotations.destructiveHint is False
-    assert annotations.openWorldHint is True
+    assert annotations.read_only_hint is True
+    assert annotations.destructive_hint is False
+    assert annotations.open_world_hint is True

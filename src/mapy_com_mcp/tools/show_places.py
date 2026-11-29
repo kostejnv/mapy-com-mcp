@@ -108,10 +108,10 @@ def register(mcp: FastMCP, *, client: MapyClient, **_: object) -> None:
             meta=MAP_VIEW_TOOL_META,
             annotations=ToolAnnotations(
                 title="Show places on a map",
-                readOnlyHint=True,
-                destructiveHint=False,
-                idempotentHint=True,
-                openWorldHint=True,
+                read_only_hint=True,
+                destructive_hint=False,
+                idempotent_hint=True,
+                open_world_hint=True,
             ),
         )
     )

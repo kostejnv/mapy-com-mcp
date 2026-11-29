@@ -82,6 +82,16 @@ async def _call(mcp: FastMCP, **args: Any) -> Any:
         return await client.call_tool("show_route", args)
 
 
+def _view_meta(result: Any) -> dict[str, Any]:
+    """Result meta minus the serverInfo key fastmcp 4 adds to every result."""
+    meta: dict[str, Any] = result.meta or {}
+    return {
+        key: value
+        for key, value in meta.items()
+        if key != "io.modelcontextprotocol/serverInfo"
+    }
+
+
 def _text(result: Any) -> str:
     return "\n".join(c.text for c in result.content if isinstance(c, TextContent))
 
@@ -107,10 +117,10 @@ async def test_too_few_points_is_rejected(mcp_with_key: FastMCP) -> None:
 async def test_schema_has_no_output_and_is_open_world(mcp_with_key: FastMCP) -> None:
     async with Client(mcp_with_key) as client:
         tool = next(t for t in await client.list_tools() if t.name == "show_route")
-    assert set(tool.inputSchema["properties"]) == {"points", "route_type", "language"}
-    assert "route_type" in tool.inputSchema["required"]
+    assert set(tool.input_schema["properties"]) == {"points", "route_type", "language"}
+    assert "route_type" in tool.input_schema["required"]
     assert tool.annotations is not None
-    assert tool.annotations.openWorldHint is True
+    assert tool.annotations.open_world_hint is True
     assert tool.meta is not None
     assert tool.meta["ui"]["resourceUri"] == MAP_VIEW_URI
 
@@ -138,7 +148,7 @@ async def test_without_ui_one_routing_call_no_images_no_elevation_no_meta(
     assert routing.call_count == 1
     assert not static.called and not elevation.called
     assert _images(result) == []
-    assert not result.meta
+    assert not _view_meta(result)
     assert result.structured_content is None
     text = _text(result)
     assert "Route (foot_hiking): 3.8 km, 49 min" in text
@@ -264,7 +274,7 @@ async def test_without_ui_routing_failure_gives_text_with_link(
     text = _text(result)
     assert text.startswith("Route planning failed (")
     assert "Give the user this mapy.com link to the route: https://mapy.com/" in text
-    assert not result.meta
+    assert not _view_meta(result)
 
 
 @respx.mock
@@ -292,7 +302,7 @@ async def test_with_ui_foot_meta_has_map_numbers_profile_and_sparkline(
     elevation = respx.get(_ELEVATION_URL).mock(side_effect=_elevation_response)
     result = await _call(mcp_with_key, points=_POINTS, route_type="foot_fast")
 
-    meta = result.meta
+    meta = _view_meta(result)
     assert set(meta) == {
         "map_url",
         "language",
@@ -350,7 +360,7 @@ async def test_with_ui_car_has_map_and_numbers_but_no_profile_or_elevation_calls
     result = await _call(mcp_with_key, points=_POINTS, route_type="car_fast")
     assert not elevation.called
     assert static.calls.last.request.url.params["mapset"] == "basic"
-    assert set(result.meta) == {
+    assert set(_view_meta(result)) == {
         "map_url",
         "language",
         "map_image_jpeg_base64",
@@ -447,7 +457,7 @@ async def test_with_ui_routing_failure_gives_text_and_meta_with_only_url_and_lan
     static = respx.get(_STATIC_URL).mock(side_effect=_static_response)
     result = await _call(mcp_with_key, points=_POINTS, route_type="foot_fast")
     assert not result.is_error
-    assert set(result.meta) == {"map_url", "language"}
+    assert set(_view_meta(result)) == {"map_url", "language"}
     assert _text(result).startswith("Route planning failed (")
     assert not static.called
 
@@ -463,7 +473,7 @@ async def test_with_ui_map_failure_drops_profile_from_meta_but_keeps_elevation_l
     result = await _call(mcp_with_key, points=_POINTS, route_type="foot_fast")
     assert not result.is_error
     assert elevation.called
-    assert set(result.meta) == {
+    assert set(_view_meta(result)) == {
         "map_url",
         "language",
         "route_length_m",

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.1](https://github.com/kostejnv/mapy-com-mcp/compare/mapy-com-mcp-v0.5.0...mapy-com-mcp-v0.5.1) (2026-11-29)
+
+
+### Features
+
+* **tools:** add explore_nearby for places around a point ([#40](https://github.com/kostejnv/mapy-com-mcp/issues/40)) ([f683af3](https://github.com/kostejnv/mapy-com-mcp/commit/f683af3cc3a2dfef1296e1f06f4f66e7951ccd84))
+
 ## [0.5.0](https://github.com/kostejnv/mapy-com-mcp/compare/mapy-com-mcp-v0.4.0...mapy-com-mcp-v0.5.0) (2026-11-06)
 
 

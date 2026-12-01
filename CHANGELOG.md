@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.0.0](https://github.com/kostejnv/mapy-com-mcp/compare/mapy-com-mcp-v0.5.1...mapy-com-mcp-v1.0.0) (2026-12-01)
+
+
+### Documentation
+
+* rewrite README for the 1.0 release ([#44](https://github.com/kostejnv/mapy-com-mcp/issues/44)) ([9e6ce47](https://github.com/kostejnv/mapy-com-mcp/commit/9e6ce4770758feea0bb1600d64ecd608035f0231))
+
+
+### Miscellaneous Chores
+
+* **release-please:** release the next version as 1.0.0 ([#46](https://github.com/kostejnv/mapy-com-mcp/issues/46)) ([5454088](https://github.com/kostejnv/mapy-com-mcp/commit/5454088e7b5d90fab6434929cfa14324f7fff4c4))
+
 ## [0.5.1](https://github.com/kostejnv/mapy-com-mcp/compare/mapy-com-mcp-v0.5.0...mapy-com-mcp-v0.5.1) (2026-11-29)
 
 

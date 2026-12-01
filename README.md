@@ -41,7 +41,7 @@ Mapy.com is especially detailed in the Czech Republic and the surrounding region
 Things to ask:
 
 - *Plan a day hike from Špindlerův Mlýn to Sněžka and back down to Pec.*
-- *What's worth seeing within 2 km of Prague's Old Town Square?*
+- *What's worth seeing around Prague's Old Town Square, and is there a park nearby?*
 - *How long is the walk from Prague Castle to Vyšehrad, and how hilly is it?*
 - *Find a campsite and a grocery store near Máchovo jezero.*
 

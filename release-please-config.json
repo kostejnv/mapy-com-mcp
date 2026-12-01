@@ -12,7 +12,8 @@
           "path": "uv.lock",
           "jsonpath": "$.package[?(@.name.value=='mapy-com-mcp')].version"
         }
-      ]
+      ],
+      "release-as": "1.0.0"
     }
   }
 }
